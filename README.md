@@ -24,7 +24,7 @@ The following is a real screenshot from the Proxmox VE interface. It shows the n
 
 ![Proxmox Datacenter overview showing the node, VM inventory, storage entries and localnetwork zone](screenshots/proxmox-datacenter-overview.jpg)
 
-*The screenshot is a point-in-time reference. VM states, resource usage, and names may change as the lab evolves.*
+*Reference captured on 4 December 2026. This is a point-in-time view; VM states, resource usage, and names may change as the lab evolves.*
 
 ## Environment Inventory
 
