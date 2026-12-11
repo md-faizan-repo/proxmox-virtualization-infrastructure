@@ -82,12 +82,20 @@ Remember that a node-hosted NFS export depends on the exporting node being onlin
 Do not reboot both nodes simultaneously as a routine maintenance action. Reboot one node at a time:
 
 1. Confirm no critical guest workload depends on the node being rebooted and arrange graceful guest shutdown or migration as appropriate.
-2. Confirm the cluster is healthy and has quorum before maintenance.
-3. Reboot only the first node using the approved maintenance process.
-4. Wait for it to return; verify node membership, quorum, network, NFS exports, `pvesm status`, and guest health.
-5. Proceed with the second node only after the first node is healthy and the cluster is stable.
+2. Run `pvecm status` and confirm current quorum, expected votes, and whether a QDevice is configured and online. The QDevice status for this lab is currently **[VERIFY]**.
+3. Do not assume that rebooting one node is harmless: a two-node cluster without an online QDevice can lose quorum when either node is unavailable. Resolve the quorum/maintenance plan before proceeding.
+4. Reboot only one node at a time using the approved maintenance process; never reboot both simultaneously as a normal rolling-maintenance step.
+5. Wait for the first node to return; verify node membership, quorum, network, NFS exports, `pvesm status`, and guest health.
+6. Proceed with the second node only after the first node is healthy and the cluster is stable.
 
 **Important dependency:** If the host exporting an NFS pool is rebooted, that pool is unavailable to both nodes during the outage. Plan guest shutdown or placement accordingly. Do not treat NFS shared storage alone as HA.
+
+The following is a recommended pre-maintenance inspection command; it was not run in the 11 December change:
+
+```bash
+# Check cluster quorum and QDevice vote status before maintenance.
+pvecm status
+```
 
 The commands in this subsection are procedural guidance, not commands recorded as executed in the 11 December change.
 
