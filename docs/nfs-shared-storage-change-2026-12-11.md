@@ -196,6 +196,7 @@ The screenshots were provided in this conversation on 11 December 2026. They are
 | Filename | Folder | Capture date | Caption / proof | Redaction check |
 |---|---|---|---|---|
 | `nfs-add-storage-dialog-raid5.png` | `screenshots/` | 11 Dec 2026 | Add-NFS dialog showing the RAID5 NFS storage ID, server, export, and node selection | Blur server IP; check browser URL and any internal DNS labels |
+| `nfs-storage-first-pool-active.png` | `screenshots/` | 11 Dec 2026 | Datacenter Storage view after the first NFS pool was added and visible on both nodes | Crop browser URL and unrelated guest/task panels; review storage IDs for internal naming |
 | `nfs-storage-datacenter-both-pools.png` | `screenshots/` | 11 Dec 2026 | Datacenter storage table with both NFS entries enabled and marked shared | Crop or blur private server IPs if present; review account identity and task panel |
 | `nfs-pve2-vm-wizard-storage-list.png` | `screenshots/` | 11 Dec 2026 | VM creation wizard on pve2 showing NFS storage choices | Blur browser address bar/private IP and any account details |
 | `nfs-pve2-iso-list-from-shared-storage.png` | `screenshots/` | 11 Dec 2026 | ISO list displayed while shared NFS-PVE-RAID5 is selected | Blur browser address bar/private IP; verify filenames do not reveal sensitive project data |
