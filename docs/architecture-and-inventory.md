@@ -1,12 +1,38 @@
 # Architecture and VM Inventory
 
-## Node overview
+## Current node overview — 11 December 2026
 
-The Proxmox Datacenter screenshot shows a node named `pve` running Proxmox VE 9.1.1. The left navigation tree and Search view provide the VM, storage, and zone names recorded below.
+The lab contains two Proxmox VE 9.1.1 nodes in the cluster. Their private management addresses are intentionally omitted from this public document.
 
-The screenshot is a point-in-time view. It confirms the inventory entries visible at capture time; it does not prove that every guest is currently running or that every service inside a guest is healthy.
+| Node label | Proxmox version | Local disk pool | Shared NFS storage ID |
+|---|---|---|---|
+| `pve` | 9.1.1 | 3-disk RAID 5; approximately 1.8 TiB usable | `NFS-PVE-RAID5` |
+| `pve2` | 9.1.1 | 2-disk RAID 0; approximately 1.8 TiB usable | `NFS-PVE2-RAID0` |
 
-## Virtual machine inventory
+Both nodes export their local `/mnt/hdd-storage` filesystem over NFS. Each export is registered in Proxmox as a shared NFS storage and is accessible from both nodes. The storage pools remain separate; no filesystem aggregation or RAID spanning the two hosts has been configured.
+
+```mermaid
+flowchart TB
+    A["Proxmox node: pve"]
+    B["Proxmox node: pve2"]
+    C["Local RAID 5 pool<br/>3 disks"]
+    D["Local RAID 0 pool<br/>2 disks"]
+    E["NFS-PVE-RAID5"]
+    F["NFS-PVE2-RAID0"]
+
+    A --> C --> E
+    B --> D --> F
+    A --> F
+    B --> E
+```
+
+This is an access diagram, not an HA or replication diagram. When the exporting host is offline, its local pool is not available over NFS to either node.
+
+## Earlier inventory snapshot — 4 December 2026
+
+The historical Proxmox screenshot in `screenshots/proxmox-datacenter-overview.jpg` showed node `pve` and the guest inventory below. It is retained to preserve the original lab history. The image predates the current two-node NFS storage state.
+
+## Virtual machine inventory (historical capture)
 
 | VM ID | VM name | Documented purpose |
 |---:|---|---|
@@ -21,62 +47,35 @@ The screenshot is a point-in-time view. It confirms the inventory entries visibl
 | 403 | `gitlab-runner-2` | Additional GitLab Runner environment |
 | 1000 | `ubuntu-template` | Ubuntu VM template |
 
-The IDs are recorded exactly as shown. When adding a guest, document its ID, exact name, purpose, operating system where safe to publish, and whether it is a template or service VM.
+These IDs and names are retained from the prior capture. Current runtime state and service health must be checked in the live UI or with Proxmox commands.
 
-## Resource relationships
+## Storage definitions: old and current
 
-```mermaid
-flowchart TB
-    NODE["Proxmox node: pve"]
-    NODE --> SVC["Infrastructure services"]
-    NODE --> CON["Application workloads"]
-    NODE --> K8S["Kubernetes practice"]
-    NODE --> TPL["Reusable template"]
+| Storage ID | Type | Node scope / observed state on 11 Dec 2026 |
+|---|---|---|
+| `HDD-RAID` | Directory | Node-local to `pve`; active on `pve`, disabled on `pve2` |
+| `HDD-RAID-pve2` | Directory | Node-local to `pve2`; active on `pve2`, disabled on `pve` |
+| `NFS-PVE-RAID5` | NFS | Shared; active on both nodes |
+| `NFS-PVE2-RAID0` | NFS | Shared; active on both nodes |
 
-    SVC --> DNS["200 · technitium-dns"]
-    SVC --> GIT["201 · gitlab-server"]
-    SVC --> RUN["202 / 403 · GitLab Runner VMs"]
-
-    CON --> ECL["301 · eclipse"]
-    CON --> BETA["401 · docker-beta"]
-    CON --> PROD["402 · docker-prod"]
-
-    K8S --> CP["302 · local-k8s-master-1"]
-    K8S --> WK["303 · local-k8s-worker-1"]
-
-    TPL --> UB["1000 · ubuntu-template"]
-```
-
-These groupings classify VMs by name and lab purpose. They do not represent network connectivity or service dependencies.
-
-## Proxmox objects visible in the screenshot
-
-| Object type | Displayed name |
-|---|---|
-| Node | `pve` |
-| Zone | `localnetwork` |
-| Storage | `HDD-RAID` |
-| Storage | `local` |
-| Storage | `local-lvm` |
-
-The screenshot does not confirm the underlying RAID level, physical disk health, filesystem, or storage backend behind `HDD-RAID`.
+The original directory storage entries were not deleted. This avoids silently discarding storage definitions that may still be referenced by existing VM disks, container root filesystems, ISO images, backups, or templates. Review actual usage before modifying them.
 
 ## Safe inventory commands
 
-Run on the Proxmox node with an account that has appropriate read permissions:
+Run on a Proxmox node with appropriate permissions:
 
 ```bash
 # List QEMU virtual machines and their current state.
 qm list
 
-# Inspect a VM's status (replace 200 with the target VM ID).
-qm status 200
+# Inspect an individual VM state.
+qm status <VMID>
 
 # Read a VM configuration; review before sharing publicly.
-qm config 200
+qm config <VMID>
 
 # List configured Proxmox storage and usage.
 pvesm status
 ```
 
-Review output before publishing it. VM configuration can contain internal identifiers, paths, bridge names, and other environment-specific details.
+Review command output before publishing. VM configuration can contain internal identifiers, paths, bridge names, and other environment-specific details.
