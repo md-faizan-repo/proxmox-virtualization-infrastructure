@@ -63,14 +63,33 @@ sudo journalctl -p warning -n 100 --no-pager
 
 Do not publish real private addresses, hostnames, or firewall configuration.
 
-## Storage troubleshooting
+## Storage and NFS troubleshooting
 
 1. Inspect Proxmox storage status with `pvesm status`.
 2. Check guest filesystem usage with `df -hT`.
 3. Check block-device relationships with `lsblk`.
 4. For LVM, inspect `pvs`, `vgs`, and `lvs`.
-5. Review relevant task output and system logs.
-6. Do not resize, remove, or repair storage without a verified backup and a recovery plan.
+5. Inspect NFS mounts with `findmnt -t nfs,nfs4`.
+6. Inspect local exports with `exportfs -v`.
+7. Query a peer export with `showmount -e <NFS_SERVER>`.
+8. Review relevant task output and system logs.
+9. Do not resize, remove, or repair storage without a verified backup and a recovery plan.
+
+Remember that a node-hosted NFS export depends on the exporting node being online. Shared registration does not provide replication or automatic failover.
+
+## Controlled reboot of a two-node Proxmox cluster
+
+Do not reboot both nodes simultaneously as a routine maintenance action. Reboot one node at a time:
+
+1. Confirm no critical guest workload depends on the node being rebooted and arrange graceful guest shutdown or migration as appropriate.
+2. Confirm the cluster is healthy and has quorum before maintenance.
+3. Reboot only the first node using the approved maintenance process.
+4. Wait for it to return; verify node membership, quorum, network, NFS exports, `pvesm status`, and guest health.
+5. Proceed with the second node only after the first node is healthy and the cluster is stable.
+
+**Important dependency:** If the host exporting an NFS pool is rebooted, that pool is unavailable to both nodes during the outage. Plan guest shutdown or placement accordingly. Do not treat NFS shared storage alone as HA.
+
+The commands in this subsection are procedural guidance, not commands recorded as executed in the 11 December change.
 
 ## VM lifecycle operations
 
