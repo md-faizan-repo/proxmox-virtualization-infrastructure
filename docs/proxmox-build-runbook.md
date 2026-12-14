@@ -140,6 +140,62 @@ Serial numbers and WWNs are deliberately excluded from this public runbook and i
 
 ## 4. Build the data-disk RAID and LVM layer
 
+### RAID and LVM concepts — what each layer does
+
+**RAID** combines multiple physical disks into one logical block device. In this lab, Linux software RAID is managed by `mdadm`, and the resulting array is exposed as `/dev/md0`. RAID affects capacity, performance, and (depending on the level) disk-failure tolerance.
+
+| RAID level | How it works | Capacity with the lab disks | Failure tolerance | Lab use |
+|---|---|---:|---|---|
+| RAID 0 | Stripes data across all disks; no parity or mirror copy | 2 × 1 TB ≈ 2 TB decimal | None. Failure of either member can destroy the whole array | `pve2`, two 1 TB disks |
+| RAID 5 | Stripes data and distributed parity across at least three disks | (3 − 1) × 1 TB ≈ 2 TB decimal | Can tolerate one member disk failure | `pve`, three 1 TB disks |
+
+RAID 0 was selected on `pve2` for combined capacity, not protection. RAID 5 on `pve` reserves the equivalent of one disk for distributed parity. RAID is **not a backup**; deletion, filesystem corruption, malware, and host failure still require independent backups.
+
+**LVM (Logical Volume Manager)** is the flexible storage-management layer placed above the RAID device. It allows Linux to allocate logical volumes from a storage pool without mapping a filesystem directly to each physical disk.
+
+- **PV — Physical Volume:** the block device initialized for LVM. Here it is `/dev/md0`.
+- **VG — Volume Group:** a storage pool made from one or more PVs. Here it is `vg_hdd`.
+- **LV — Logical Volume:** a virtual block device allocated from a VG. Here it is `lv_hdd`.
+
+The complete storage chain is:
+
+```text
+Physical HDDs
+    ↓
+mdadm software RAID (/dev/md0)
+    ↓
+LVM Physical Volume (PV)
+    ↓
+LVM Volume Group (VG: vg_hdd)
+    ↓
+LVM Logical Volume (LV: lv_hdd)
+    ↓
+ext4 filesystem
+    ↓
+/mnt/hdd-storage
+    ↓
+Proxmox Directory storage / NFS export
+```
+
+RAID and LVM solve different problems: RAID combines disks and may provide redundancy; LVM allocates and manages logical volumes on top of a block device. LVM by itself does not make RAID 0 redundant.
+
+### Why these commands are used
+
+| Command | Purpose |
+|---|---|
+| `mdadm --create` | Creates the software RAID array from selected physical disks |
+| `pvcreate` | Labels the RAID block device as an LVM physical volume |
+| `vgcreate` | Creates the named LVM storage pool |
+| `lvcreate` | Allocates a logical volume from the free VG space |
+| `mkfs.ext4` | Creates an ext4 filesystem on the LV; formatting is destructive |
+| `mount` | Makes the filesystem accessible at a Linux directory |
+| `blkid` | Reads filesystem UUIDs used for stable mounting |
+| `mdadm --detail` / `cat /proc/mdstat` | Inspects RAID state and member health |
+| `pvs`, `vgs`, `lvs` | Inspects the LVM PV, VG, and LV layers |
+
+> **Destructive-command warning:** Array creation, PV/VG/LV creation, and filesystem-format commands are build-time examples. Do not rerun them on the active lab arrays. Re-running them against existing devices can destroy data. Identify disks by model/serial and stable `/dev/disk/by-id/` paths before any new build; do not assume `/dev/sdX` order.
+
+
 ### 4.1 `pve2` — two-disk RAID 0
 
 The following command sequence is the recorded build sequence for `pve2`:
@@ -165,6 +221,8 @@ mkfs.ext4 -L HDD-RAID /dev/vg_hdd/lv_hdd
 # Mount the filesystem at the data-storage mount point.
 mount /dev/vg_hdd/lv_hdd /mnt/hdd-storage
 ```
+
+The purpose of the LVM commands is the same regardless of whether the lower block device is RAID 0 or RAID 5: `pvcreate` initializes `/dev/md0` for LVM, `vgcreate` names the pool `vg_hdd`, and `lvcreate` allocates the `lv_hdd` logical volume from that pool.
 
 The final observed stack was:
 
@@ -207,6 +265,24 @@ UUID=<EXT4_FILESYSTEM_UUID> /mnt/hdd-storage ext4 defaults 0 2
 The exact UUID is omitted. The transcript summary confirms the UUID-based mount entry; the exact shell command used to insert it is **[VERIFY]**.
 
 ### 4.3 `pve` — three-disk RAID 5
+
+The exact original RAID 5 creation command was not preserved in the terminal history. The following is an **equivalent reconstruction example only**, based on the verified final array level and three member devices; it is not claimed to be the exact command that was run:
+
+```bash
+# EXAMPLE ONLY — destructive; do not run on the existing pve array.
+mdadm --create /dev/md0 \
+  --level=5 \
+  --raid-devices=3 \
+  --metadata=1.2 \
+  <DISK_1> <DISK_2> <DISK_3>
+```
+
+The verified member names at inspection were `/dev/sda`, `/dev/sdc`, and `/dev/sdd`. Placeholders are used so the example cannot be mistaken for a safe command to rerun.
+
+- `--level=5` selects RAID 5 with distributed parity.
+- `--raid-devices=3` declares three member disks.
+- `--metadata=1.2` selects mdadm metadata format 1.2.
+- `/dev/md0` is the resulting software RAID block device.
 
 The verified final state of the `pve` array was:
 
