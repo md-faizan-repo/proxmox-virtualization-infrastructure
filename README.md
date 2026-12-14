@@ -14,13 +14,13 @@ Linux · Virtualization · Storage · Networking · DNS · CI/CD Infrastructure
 
 This repository documents a self-hosted Proxmox VE lab used for Linux system administration, virtualization, storage, networking, DNS, and DevOps practice.
 
-The environment now contains two Proxmox VE 9.1.1 nodes in a cluster. Each node retains its own local disk pool, and both pools are exported over NFS and registered as shared Proxmox storage so either node can access both NFS-backed pools.
+The environment contains two Proxmox VE 9.1.1 nodes in a cluster. Each node retains its own local RAID-backed disk pool, and both pools are exported over NFS and registered as shared Proxmox storage so either node can access both NFS-backed pools.
 
 The lab also contains guests used for private DNS, GitLab, CI/CD runners, Docker workloads, Kubernetes practice, and reusable VM templates. Guest names and IDs below are inventory references, not proof that every guest is currently running or that every service is healthy.
 
 > **Publication scope:** Private addresses, internal DNS names, credentials, tokens, keys, and sensitive network configuration are intentionally omitted. Node and storage labels are retained where useful for understanding the architecture.
 
-## Current architecture — 11 December 2026
+## Current architecture — 14 December 2026
 
 | Node | Proxmox version | Local disk pool | Shared NFS storage ID |
 |---|---|---|---|
@@ -65,17 +65,17 @@ The node-local directory storage definitions were retained during this change. T
 
 A practical ISO availability check was also completed from the `pve2` VM creation wizard: the ISO selection list displayed ISO files while the selected storage was `NFS-PVE-RAID5`. This confirms the shared ISO content was visible from the second node at the time of the screenshot.
 
-## Historical reference — 4 December 2026
+## Historical screenshot
 
-The earlier repository screenshot remains as a historical point-in-time view of the original single-node inventory and storage labels:
+The repository retains an earlier Proxmox Datacenter screenshot as historical evidence:
 
 ![Historical Proxmox Datacenter overview](screenshots/proxmox-datacenter-overview.jpg)
 
-*Captured 4 December 2026. This image predates the two-node shared-NFS configuration documented above and should not be read as the current storage topology.*
+*This image predates the current two-node shared-NFS configuration and should not be read as the current storage topology.*
 
-## Lab proof screenshots
+## Current screenshot evidence
 
-The repository now includes sanitized UI evidence for the two-node cluster, physical-disk inventory, local storage, both shared NFS pools, and ISO visibility from the second node. See the [Evidence Gallery](docs/evidence-gallery.md) for captions and context.
+The expanded [Evidence Gallery](docs/evidence-gallery.md) records the ten additional captures prepared for this lab, including the latest Datacenter storage and `pve` inventory screenshots from 14 December 2026. **The ten new image files are not yet committed to the repository**; the gallery lists their intended filenames and evidence descriptions so it does not render broken image links.
 
 ## Environment inventory
 
@@ -88,7 +88,7 @@ The VM IDs and names below are retained from the earlier inventory capture. The 
 | 202 | `gitlab-runner` | CI/CD runner environment |
 | 301 | `eclipse` | General-purpose lab VM; workload details not specified |
 | 302 | `local-k8s-master-1` | Kubernetes control-plane practice node |
-| 303 | `local-k8s-worker-1` | Kubernetes worker practice node |
+| 303 | `local-k8s-worker-1` | Kubernetes worker-node practice |
 | 401 | `docker-beta` | Docker-based beta workload environment |
 | 402 | `docker-prod` | Docker-based production-like lab environment |
 | 403 | `gitlab-runner-2` | Additional GitLab Runner environment |
@@ -124,7 +124,7 @@ The VM IDs and names below are retained from the earlier inventory capture. The 
 |---|---|
 | [Architecture and VM Inventory](docs/architecture-and-inventory.md) | Two-node topology, preserved guest inventory, and scope |
 | [Proxmox VE Build and Storage Runbook](docs/proxmox-build-runbook.md) | Platform setup notes, disk checks, RAID/LVM build sequence, cluster, NFS, and validation |
-| [Evidence Gallery](docs/evidence-gallery.md) | Sanitized screenshots from the lab build and shared-storage verification |
+| [Evidence Gallery](docs/evidence-gallery.md) | Screenshot evidence descriptions and intended filenames |
 | [Storage and Networking](docs/storage-and-networking.md) | Local RAID pools, NFS exports, shared storage IDs, and verification |
 | [GitLab Runner Operations](docs/gitlab-runner.md) | Runner checks and troubleshooting |
 | [Operations and Troubleshooting](docs/operations-and-troubleshooting.md) | VM, Linux, storage, network, NFS, and reboot checks |
@@ -160,20 +160,10 @@ proxmox-virtualization-infrastructure/
 │   ├── security-and-publication.md
 │   └── updating-this-documentation.md
 └── screenshots/
-    ├── proxmox-datacenter-overview.jpg
-    ├── 01-two-node-cluster-membership.jpg
-    ├── 02-pve2-node-summary.jpg
-    ├── 03-pve2-physical-disk-inventory.jpg
-    ├── 04-local-directory-storage-before-nfs.jpg
-    ├── 05-two-shared-nfs-storages.jpg
-    ├── 06-shared-storage-selector-on-pve2.jpg
-    ├── 07-iso-visible-from-second-node.jpg
-    ├── 08-original-storage-design-goal.jpg
-    ├── 09-datacenter-storage-overview-2026-12-14.jpg
-    └── 10-pve-node-inventory-overview-2026-12-14.jpg
+    └── proxmox-datacenter-overview.jpg
 ```
 
 ---
 
-**Maintainer:**** [Mohammed Faizan](https://github.com/md-faizan-repo)  
+**Maintainer:** [Mohammed Faizan](https://github.com/md-faizan-repo)  
 **Focus:** Proxmox VE · Linux Infrastructure · Virtualization · Storage · Networking · DNS · CI/CD Operations
