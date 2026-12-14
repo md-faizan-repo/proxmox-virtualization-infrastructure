@@ -1,53 +1,69 @@
 # Proxmox Lab Evidence Gallery
 
-> These are sanitized, point-in-time screenshots captured from the actual Proxmox lab during 10–11 December 2026. Browser address bars and private management IPs have been removed. Disk serial identifiers are masked. Screenshots are evidence of the UI state shown at capture time; they do not prove untested operations, continuous availability, or high availability.
+> These screenshots are point-in-time evidence from the Proxmox VE lab on 10–14 December 2026. Browser address bars were cropped and disk serial numbers/private node addresses were obscured where visible. The images document only the UI state shown; they do not prove untested operations, continuous availability, automatic failover, or high availability.
 
-## Platform and cluster
+## Cluster and node views
 
 ### Two-node cluster membership — 10 December 2026
 
 ![Proxmox Datacenter cluster view showing pve and pve2 as members of homelab-cluster](../screenshots/01-two-node-cluster-membership.jpg)
 
-The Cluster page shows the homelab-cluster name and two nodes, pve and pve2, with one vote each. Private Link 0 addresses have been obscured. This screenshot documents membership only; quorum and failover behaviour must be checked separately.
+The cluster view shows nodes `pve` and `pve2`. Addresses in the node-link column have been obscured.
 
 ### pve2 node summary — 10 December 2026
 
-![Proxmox VE 9.1.1 summary page for node pve2](../screenshots/02-pve2-node-summary.jpg)
+![Proxmox VE 9.1.1 node summary](../screenshots/02-pve2-node-summary.jpg)
 
-The summary page identifies Proxmox VE 9.1.1, Debian GNU/Linux 13, kernel 6.17.2-1-pve, an Intel Core i3-12100 CPU, and approximately 31 GiB of RAM. These are the displayed values for pve2; they should not be assumed to describe pve.
-
-## Physical disks and local storage
+The summary identifies the pve2 host's Proxmox version, Debian release, kernel, CPU, and memory at capture time.
 
 ### pve2 physical disk inventory — 11 December 2026
 
-![Proxmox disk inventory showing the NVMe system disk and two 1 TB Linux RAID member disks](../screenshots/03-pve2-physical-disk-inventory.jpg)
+![Proxmox disk inventory showing system NVMe and data HDDs](../screenshots/03-pve2-physical-disk-inventory.jpg)
 
-The Disks view shows the NVMe system device and two 1 TB SATA disks identified as Linux RAID members. Model and capacity information are retained; hardware serial identifiers are masked. The UI SMART status is a point-in-time health indicator, not a substitute for a completed extended self-test.
+The disk view shows the system NVMe and two 1 TB SATA RAID members. Serial identifiers are masked. SMART status is point-in-time information, not a guarantee against future failure.
 
-### Original local Directory storage — 10 December 2026
+## Local and shared storage
 
-![Proxmox storage edit dialog showing HDD-RAID as a local Directory storage at mnt hdd-storage](../screenshots/04-local-directory-storage-before-nfs.jpg)
+### Original node-local Directory storage — 10 December 2026
 
-This capture shows the original HDD-RAID Directory storage configured at /mnt/hdd-storage, with the Shared option unchecked. It is historical evidence of the node-local storage configuration before NFS sharing was added.
+![HDD-RAID Directory storage configuration before NFS](../screenshots/04-local-directory-storage-before-nfs.jpg)
 
-## Shared NFS results
+The original `HDD-RAID` Directory storage points to `/mnt/hdd-storage` and is not marked shared.
 
-### Both shared NFS pools registered — 11 December 2026
+### Both NFS storage pools — 11 December 2026
 
-![Datacenter Storage table showing both NFS-PVE-RAID5 and NFS-PVE2-RAID0 as shared and enabled](../screenshots/05-two-shared-nfs-storages.jpg)
+![Datacenter Storage showing both NFS pools as shared and enabled](../screenshots/05-two-shared-nfs-storages.jpg)
 
-The Datacenter → Storage table shows NFS-PVE-RAID5 and NFS-PVE2-RAID0 as NFS storage entries with Shared and Enabled set to Yes. The original Directory storage entries are still present and are not represented as shared.
+The table shows `NFS-PVE-RAID5` and `NFS-PVE2-RAID0` marked Shared and Enabled. The pools remain separate filesystems.
+
+### Shared storage choices on pve2 — 11 December 2026
+
+![Create VM storage selection showing shared NFS storage entries on pve2](../screenshots/06-shared-storage-selector-on-pve2.jpg)
+
+The VM creation wizard on pve2 displays the shared storage choices.
 
 ### ISO files visible from pve2 — 11 December 2026
 
-![Create Virtual Machine wizard on pve2 showing ISO files listed from NFS-PVE-RAID5](../screenshots/06-iso-visible-from-second-node.jpg)
+![ISO selection wizard showing ISO files from NFS-PVE-RAID5 on pve2](../screenshots/07-iso-visible-from-second-node.jpg)
 
-The Create VM wizard is open on pve2, with NFS-PVE-RAID5 selected as the ISO storage. Debian, Kali Linux, and Ubuntu ISO images appear in the selection list. This is evidence that ISO content on that NFS storage was visible from the second node. It does not prove that a VM disk can be created, started, or migrated on the storage.
+ISO files are listed while `NFS-PVE-RAID5` is selected on pve2. This confirms cross-node ISO visibility at capture time; it does not prove VM disk provisioning, migration, or failover.
 
-## Original storage design goal
+## Original requirement and latest GUI state
 
-### Original five-disk storage sketch — 11 December 2026
+### Original five-disk storage goal — 11 December 2026
 
-![Original sketch comparing the current per-server RAID pools with the requested single five-disk shared storage design](../screenshots/07-original-storage-design-goal.jpg)
+![Original storage design sketch](../screenshots/08-original-storage-design-goal.jpg)
 
-The sketch records the original request: use all five drives as one shared cluster storage pool. The implemented design is different: three drives remain in the RAID 5 pool on pve, two drives remain in the RAID 0 pool on pve2, and each pool is shared separately over NFS. The sketch is retained as requirement history, not as evidence that a single five-disk filesystem was built.
+This sketch records the original request for one shared five-disk pool. The implemented result is two separate pools—three-disk RAID 5 on pve and two-disk RAID 0 on pve2—each shared independently using NFS.
+
+### Datacenter storage overview — 14 December 2026
+
+![Current Datacenter Storage table with local and shared storage entries](../screenshots/09-datacenter-storage-overview-2026-12-14.jpg)
+
+This newer screenshot shows the two shared NFS entries alongside the retained node-local Directory storage entries.
+
+### pve node inventory view — 14 December 2026
+
+![pve node resource and storage inventory in the Proxmox GUI](../screenshots/10-pve-node-inventory-overview-2026-12-14.jpg)
+
+This screenshot provides an additional view of the guests and storage entries visible under the pve node in the cluster tree.
