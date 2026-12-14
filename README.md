@@ -73,6 +73,10 @@ The earlier repository screenshot remains as a historical point-in-time view of 
 
 *Captured 4 December 2026. This image predates the two-node shared-NFS configuration documented above and should not be read as the current storage topology.*
 
+## Lab proof screenshots
+
+The repository now includes sanitized UI evidence for the two-node cluster, physical-disk inventory, local storage, both shared NFS pools, and ISO visibility from the second node. See the [Evidence Gallery](docs/evidence-gallery.md) for captions and context.
+
 ## Environment inventory
 
 The VM IDs and names below are retained from the earlier inventory capture. The role descriptions are based on names and known lab use; they do not prove current runtime state.
@@ -119,6 +123,8 @@ The VM IDs and names below are retained from the earlier inventory capture. The 
 | Document | Contents |
 |---|---|
 | [Architecture and VM Inventory](docs/architecture-and-inventory.md) | Two-node topology, preserved guest inventory, and scope |
+| [Proxmox VE Build and Storage Runbook](docs/proxmox-build-runbook.md) | Platform setup notes, disk checks, RAID/LVM build sequence, cluster, NFS, and validation |
+| [Evidence Gallery](docs/evidence-gallery.md) | Sanitized screenshots from the lab build and shared-storage verification |
 | [Storage and Networking](docs/storage-and-networking.md) | Local RAID pools, NFS exports, shared storage IDs, and verification |
 | [GitLab Runner Operations](docs/gitlab-runner.md) | Runner checks and troubleshooting |
 | [Operations and Troubleshooting](docs/operations-and-troubleshooting.md) | VM, Linux, storage, network, NFS, and reboot checks |
@@ -152,7 +158,14 @@ proxmox-virtualization-infrastructure/
 │   ├── updating-this-documentation.md
 │   └── nfs-shared-storage-change-2026-12-11.md
 └── screenshots/
-    └── proxmox-datacenter-overview.jpg
+    ├── proxmox-datacenter-overview.jpg
+    ├── 01-two-node-cluster-membership.jpg
+    ├── 02-proxmox-node-summary.jpg
+    ├── 03-pve2-physical-disk-inventory.jpg
+    ├── 04-local-directory-storage-before-nfs.jpg
+    ├── 05-two-shared-nfs-storages.jpg
+    ├── 06-iso-visible-from-second-node.jpg
+    └── 07-original-storage-design-goal.jpg
 ```
 
 ---
