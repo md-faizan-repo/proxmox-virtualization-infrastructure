@@ -4,7 +4,7 @@
 
 ## Screenshot upload status
 
-Two current screenshot files are present in the local screenshots folder and will be committed with this documentation update. The other eight historical evidence entries remain planned; their image files are not currently committed.
+Two current screenshot files are committed in this repository. The other eight historical evidence entries remain documented, but their image files are not currently committed.
 
 | Intended file | Evidence covered | Capture date |
 |---|---|---|
