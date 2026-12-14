@@ -151,12 +151,14 @@ proxmox-virtualization-infrastructure/
 ├── .gitignore
 ├── docs/
 │   ├── architecture-and-inventory.md
+│   ├── proxmox-build-runbook.md
+│   ├── evidence-gallery.md
 │   ├── storage-and-networking.md
+│   ├── nfs-shared-storage-change-2026-12-11.md
 │   ├── gitlab-runner.md
 │   ├── operations-and-troubleshooting.md
 │   ├── security-and-publication.md
-│   ├── updating-this-documentation.md
-│   └── nfs-shared-storage-change-2026-12-11.md
+│   └── updating-this-documentation.md
 └── screenshots/
     ├── proxmox-datacenter-overview.jpg
     ├── 01-two-node-cluster-membership.jpg
@@ -164,18 +166,14 @@ proxmox-virtualization-infrastructure/
     ├── 03-pve2-physical-disk-inventory.jpg
     ├── 04-local-directory-storage-before-nfs.jpg
     ├── 05-two-shared-nfs-storages.jpg
-    ├── 06-iso-visible-from-second-node.jpg
-    └── 07-original-storage-design-goal.jpg
-    ├── 01-two-node-cluster-membership.jpg
-    ├── 02-pve2-node-summary.jpg
-    ├── 03-pve2-physical-disk-inventory.jpg
-    ├── 04-local-directory-storage-before-nfs.jpg
-    ├── 05-two-shared-nfs-storages.jpg
-    ├── 06-iso-visible-from-second-node.jpg
-    └── 07-original-storage-design-goal.jpg
+    ├── 06-shared-storage-selector-on-pve2.jpg
+    ├── 07-iso-visible-from-second-node.jpg
+    ├── 08-original-storage-design-goal.jpg
+    ├── 09-datacenter-storage-overview-2026-12-14.jpg
+    └── 10-pve-node-inventory-overview-2026-12-14.jpg
 ```
 
 ---
 
-**Maintainer:** [Mohammed Faizan](https://github.com/md-faizan-repo)  
+**Maintainer:**** [Mohammed Faizan](https://github.com/md-faizan-repo)  
 **Focus:** Proxmox VE · Linux Infrastructure · Virtualization · Storage · Networking · DNS · CI/CD Operations
