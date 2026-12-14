@@ -1,6 +1,6 @@
 # Storage and Networking
 
-This document separates the earlier single-node inventory snapshot from the verified two-node shared-NFS configuration recorded on 11 December 2026.
+This document separates the earlier single-node inventory snapshot from the verified two-node shared-NFS configuration recorded on 11 December 2026. For the full setup sequence, RAID/LVM commands, and evidence, see the [Proxmox VE Build and Storage Runbook](proxmox-build-runbook.md) and [Evidence Gallery](evidence-gallery.md).
 
 ## Current storage architecture
 
