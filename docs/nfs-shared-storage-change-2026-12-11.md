@@ -1,5 +1,7 @@
 # NFS Shared Storage Change — 11 December 2026
 
+**Related documentation:** [Full Proxmox VE build and storage runbook](proxmox-build-runbook.md) · [Evidence gallery](evidence-gallery.md)
+
 ## Change summary
 
 Two-node NFS shared storage was configured for a Proxmox VE 9.1.1 cluster.
