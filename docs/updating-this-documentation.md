@@ -15,6 +15,16 @@ Update the inventory with:
 
 Do not publish passwords, private IPs, tokens, or unredacted configuration.
 
+## When documenting storage or networking changes
+
+- Record the date and the before/after state.
+- Distinguish node-local storage from Proxmox shared storage.
+- Record RAID layout only after verifying the actual array.
+- Keep separate NFS exports and storage pools clearly identified; do not imply they form one filesystem.
+- Record whether a task was configured, verified, tested after reboot, or tested for restore.
+- Do not describe NFS shared storage as replication or HA unless those capabilities have separately been configured and tested.
+- Preserve old storage definitions and history until dependencies have been inspected.
+
 ## When adding a screenshot
 
 1. Capture only the relevant UI area.
@@ -30,6 +40,7 @@ Do not publish passwords, private IPs, tokens, or unredacted configuration.
 - `docs: document storage verification`
 - `docs: add sanitized network reference`
 - `docs: record GitLab Runner troubleshooting`
+- `docs: document two-node NFS storage`
 
 ## Validation before publishing
 
@@ -38,3 +49,4 @@ Do not publish passwords, private IPs, tokens, or unredacted configuration.
 - Ensure all referenced paths exist.
 - Search staged changes for secrets and private network details.
 - Review the Git diff before pushing.
+- Confirm screenshots have been redacted before adding them.

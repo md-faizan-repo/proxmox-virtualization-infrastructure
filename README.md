@@ -12,121 +12,132 @@ Linux · Virtualization · Storage · Networking · DNS · CI/CD Infrastructure
 
 ## Overview
 
-This repository documents a self-hosted Proxmox VE environment used to operate Linux virtual machines and supporting infrastructure services for system administration and DevOps practice.
+This repository documents a self-hosted Proxmox VE lab used for Linux system administration, virtualization, storage, networking, DNS, and DevOps practice.
 
-The lab brings together virtual machines for private DNS, GitLab, CI/CD runners, Docker workloads, Kubernetes practice, and reusable VM templates. The repository focuses on the way the environment is organized and operated: VM inventory, storage objects, networking references, runner operations, and troubleshooting.
+The environment now contains two Proxmox VE 9.1.1 nodes in a cluster. Each node retains its own local disk pool, and both pools are exported over NFS and registered as shared Proxmox storage so either node can access both NFS-backed pools.
 
-> **Scope:** This project documents the virtualization and infrastructure environment. It deliberately excludes hardware specifications, private IP addresses, credentials, tokens, private keys, and sensitive network configuration.
+The lab also contains guests used for private DNS, GitLab, CI/CD runners, Docker workloads, Kubernetes practice, and reusable VM templates. Guest names and IDs below are inventory references, not proof that every guest is currently running or that every service is healthy.
 
-## Proxmox Datacenter — Real Environment Reference
+> **Publication scope:** Private addresses, internal DNS names, credentials, tokens, keys, and sensitive network configuration are intentionally omitted. Node and storage labels are retained where useful for understanding the architecture.
 
-The following is a real screenshot from the Proxmox VE interface. It shows the node view, VM inventory, storage entries, and the `localnetwork` zone as they appeared when captured. The task-history panel and account controls have been cropped out.
+## Current architecture — 11 December 2026
 
-![Proxmox Datacenter overview showing the node, VM inventory, storage entries and localnetwork zone](screenshots/proxmox-datacenter-overview.jpg)
+| Node | Proxmox version | Local disk pool | Shared NFS storage ID |
+|---|---|---|---|
+| `pve` | 9.1.1 | 3-disk RAID 5, approximately 1.8 TiB usable | `NFS-PVE-RAID5` |
+| `pve2` | 9.1.1 | 2-disk RAID 0, approximately 1.8 TiB usable | `NFS-PVE2-RAID0` |
 
-*Reference captured on 4 December 2026. This is a point-in-time view; VM states, resource usage, and names may change as the lab evolves.*
+Both NFS storage IDs are configured as shared storage and were reported active by `pvesm status` on both nodes. The two NFS pools remain separate filesystems; they are **not** one merged volume or a single RAID set.
 
-## Environment Inventory
+### Shared storage map
 
-The VM IDs and names below are transcribed from the screenshot. The role descriptions are based on the VM names and known lab use; they should not be interpreted as proof that every service is currently running.
+```mermaid
+flowchart TB
+    PVE["Proxmox node: pve"]
+    PVE2["Proxmox node: pve2"]
+
+    RAID5["Local pool on pve<br/>3 disks · RAID 5"]
+    RAID0["Local pool on pve2<br/>2 disks · RAID 0"]
+
+    NFS5["NFS-PVE-RAID5<br/>Shared Proxmox storage"]
+    NFS0["NFS-PVE2-RAID0<br/>Shared Proxmox storage"]
+
+    PVE --> RAID5 --> NFS5
+    PVE2 --> RAID0 --> NFS0
+    PVE --> NFS0
+    PVE2 --> NFS5
+```
+
+The diagram shows the NFS storage access relationships. It does not imply automatic failover, storage replication, or high availability. If a node hosting an exported filesystem is unavailable, that node's NFS pool is unavailable to both nodes until the export is restored.
+
+## Storage status verified
+
+On 11 December 2026, `pvesm status` on both nodes showed:
+
+| Storage ID | Backend | pve | pve2 | Shared |
+|---|---|---|---|---|
+| `NFS-PVE-RAID5` | NFS | Active | Active | Yes |
+| `NFS-PVE2-RAID0` | NFS | Active | Active | Yes |
+| `HDD-RAID` | Directory (node-local) | Active | Disabled | No |
+| `HDD-RAID-pve2` | Directory (node-local) | Disabled | Active | No |
+
+The node-local directory storage definitions were retained during this change. They have not been removed or migrated. Existing VM disks and other data should be reviewed before changing or deleting those definitions.
+
+A practical ISO availability check was also completed from the `pve2` VM creation wizard: the ISO selection list displayed ISO files while the selected storage was `NFS-PVE-RAID5`. This confirms the shared ISO content was visible from the second node at the time of the screenshot.
+
+## Historical reference — 4 December 2026
+
+The earlier repository screenshot remains as a historical point-in-time view of the original single-node inventory and storage labels:
+
+![Historical Proxmox Datacenter overview](screenshots/proxmox-datacenter-overview.jpg)
+
+*Captured 4 December 2026. This image predates the two-node shared-NFS configuration documented above and should not be read as the current storage topology.*
+
+## Environment inventory
+
+The VM IDs and names below are retained from the earlier inventory capture. The role descriptions are based on names and known lab use; they do not prove current runtime state.
 
 | VM ID | VM name | Lab purpose |
 |---:|---|---|
 | 200 | `technitium-dns` | Private DNS service |
 | 201 | `gitlab-server` | GitLab server |
 | 202 | `gitlab-runner` | CI/CD runner environment |
-| 301 | `eclipse` | General-purpose lab VM; workload details are not specified here |
+| 301 | `eclipse` | General-purpose lab VM; workload details not specified |
 | 302 | `local-k8s-master-1` | Kubernetes control-plane practice node |
 | 303 | `local-k8s-worker-1` | Kubernetes worker practice node |
 | 401 | `docker-beta` | Docker-based beta workload environment |
 | 402 | `docker-prod` | Docker-based production-like lab environment |
 | 403 | `gitlab-runner-2` | Additional GitLab Runner environment |
-| 1000 | `ubuntu-template` | Ubuntu VM template for repeatable provisioning |
+| 1000 | `ubuntu-template` | Ubuntu VM template |
 
-The screenshot also shows the Proxmox node `pve`, a zone entry named `localnetwork`, and storage entries named `HDD-RAID`, `local`, and `local-lvm`.
+## What this lab covers
 
-## High-Level Resource Map
+### Virtualization and Linux infrastructure
+- Create, configure, inspect, and operate Linux virtual machines.
+- Maintain reusable VM templates and service-specific guests.
+- Manage Linux packages, SSH, systemd, logs, filesystems, and services.
 
-This diagram represents the resources visible in the Proxmox inventory. It is an inventory map, **not** a network traffic diagram.
-
-```mermaid
-flowchart TB
-    PVE["Proxmox VE node: pve"]
-
-    PVE --> DNS["VM 200<br/>Technitium DNS"]
-    PVE --> GIT["VM 201<br/>GitLab Server"]
-    PVE --> RUN1["VM 202<br/>GitLab Runner"]
-    PVE --> LAB["VM 301<br/>Eclipse"]
-    PVE --> K8SCP["VM 302<br/>Kubernetes master practice"]
-    PVE --> K8SW["VM 303<br/>Kubernetes worker practice"]
-    PVE --> BETA["VM 401<br/>Docker Beta"]
-    PVE --> PROD["VM 402<br/>Docker Prod"]
-    PVE --> RUN2["VM 403<br/>GitLab Runner 2"]
-    PVE --> TEMPLATE["VM 1000<br/>Ubuntu template"]
-
-    PVE --> STORAGE["Storage entries<br/>HDD-RAID · local · local-lvm"]
-    PVE --> ZONE["Zone entry<br/>localnetwork"]
-```
-
-## What This Lab Covers
-
-### Virtual Machine Operations
-- Create, configure, start, stop, and inspect Linux virtual machines.
-- Separate reusable VM templates from service-specific guests.
-- Allocate VM resources according to workload requirements.
-- Review VM state and configuration before making changes.
-
-### Linux Infrastructure
-- Administer Debian and Ubuntu guests.
-- Manage SSH access, systemd services, packages, logs, and filesystem usage.
-- Troubleshoot service availability and guest-level connectivity.
-- Keep guest configuration documented and reproducible.
-
-### Storage Management
-- Review Proxmox storage objects and their availability.
-- Understand the relationship between Proxmox storage definitions and guest disks.
-- Practice LVM-backed guest storage management.
-- Validate storage status before provisioning or changing VM disks.
+### Storage
+- Local RAID-backed disk pools, LVM logical volumes, and ext4 filesystems.
+- NFS exports and shared Proxmox storage definitions.
+- Storage status and content availability verification.
+- Storage safety, backup planning, and node-local versus shared storage distinctions.
 
 ### Networking and DNS
-- Operate private DNS for lab services.
-- Review Proxmox network objects and guest connectivity.
-- Troubleshoot name resolution, routes, interfaces, and service reachability.
-- Keep internal addressing and DNS records out of public documentation.
+- Private DNS for lab services.
+- Proxmox network objects and guest connectivity.
+- Name resolution, routes, interfaces, and reachability troubleshooting.
+- Sanitized internal network documentation.
 
-### CI/CD Infrastructure
-- Operate dedicated GitLab Runner virtual machines.
-- Register and validate runners.
-- Execute CI/CD jobs in the lab environment.
-- Use runner logs and job output to investigate execution and Docker build issues.
-
-### Container and Kubernetes Workloads
-- Provide virtualized environments for Docker-based workloads.
-- Maintain separate lab environments for beta and production-like exercises.
-- Provide Kubernetes practice guests for control-plane and worker-node activities.
+### CI/CD, containers, and Kubernetes
+- GitLab Runner VM operations and CI/CD job execution.
+- Docker workload environments and image builds.
+- Kubernetes control-plane and worker-node practice environments.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [Architecture and VM Inventory](docs/architecture-and-inventory.md) | Node overview, VM inventory, and resource roles |
-| [Storage and Networking](docs/storage-and-networking.md) | Storage objects, zone reference, and safe verification commands |
-| [GitLab Runner Operations](docs/gitlab-runner.md) | Runner checks, service operations, and troubleshooting |
-| [Operations and Troubleshooting](docs/operations-and-troubleshooting.md) | VM, Linux, storage, network, and log inspection |
-| [Security and Publication Checklist](docs/security-and-publication.md) | Safe handling of secrets and screenshots |
+| [Architecture and VM Inventory](docs/architecture-and-inventory.md) | Two-node topology, preserved guest inventory, and scope |
+| [Storage and Networking](docs/storage-and-networking.md) | Local RAID pools, NFS exports, shared storage IDs, and verification |
+| [GitLab Runner Operations](docs/gitlab-runner.md) | Runner checks and troubleshooting |
+| [Operations and Troubleshooting](docs/operations-and-troubleshooting.md) | VM, Linux, storage, network, NFS, and reboot checks |
+| [Security and Publication Checklist](docs/security-and-publication.md) | Secret handling and screenshot review |
 | [Contributing / Updating the Lab Notes](docs/updating-this-documentation.md) | How to keep the inventory and evidence current |
+| [11 December 2026 NFS Change Runbook](docs/nfs-shared-storage-change-2026-12-11.md) | Historical change summary, executed commands, config snippets, verification, and evidence plan |
 
-## Operational Principles
+## Operational principles
 
-- Verify the target VM ID and name before every lifecycle operation.
-- Keep templates separate from service VMs.
-- Make changes in a controlled order and verify the result.
-- Use read-only inspection commands before applying configuration changes.
-- Keep passwords, runner tokens, SSH private keys, API tokens, and environment files out of Git.
-- Record the date and context of screenshots because VM state and resource usage are time-sensitive.
-- Use lab labels such as `docker-prod` as environment names; do not imply public production hosting unless that is accurate.
+- Verify the target node, VM ID, storage ID, and current state before changing anything.
+- Use read-only checks before configuration changes.
+- Keep the two NFS pools distinct; do not describe them as one combined filesystem.
+- Do not remove the old node-local storage entries until their VM disk and file usage is understood.
+- Keep independent backups, especially for data stored on the RAID 0 pool.
+- NFS sharing does not itself provide storage replication or VM high availability.
+- Keep passwords, tokens, keys, runner configuration, and private network details out of Git.
+- Use labels such as `docker-prod` as lab names, not as claims of public production hosting.
 
-## Repository Structure
+## Repository structure
 
 ```text
 proxmox-virtualization-infrastructure/
@@ -138,7 +149,8 @@ proxmox-virtualization-infrastructure/
 │   ├── gitlab-runner.md
 │   ├── operations-and-troubleshooting.md
 │   ├── security-and-publication.md
-│   └── updating-this-documentation.md
+│   ├── updating-this-documentation.md
+│   └── nfs-shared-storage-change-2026-12-11.md
 └── screenshots/
     └── proxmox-datacenter-overview.jpg
 ```
@@ -146,4 +158,4 @@ proxmox-virtualization-infrastructure/
 ---
 
 **Maintainer:** [Mohammed Faizan](https://github.com/md-faizan-repo)  
-**Focus:** Proxmox VE · Linux Infrastructure · Virtualization · Networking · DNS · CI/CD Operations
+**Focus:** Proxmox VE · Linux Infrastructure · Virtualization · Storage · Networking · DNS · CI/CD Operations
