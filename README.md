@@ -160,7 +160,14 @@ proxmox-virtualization-infrastructure/
 └── screenshots/
     ├── proxmox-datacenter-overview.jpg
     ├── 01-two-node-cluster-membership.jpg
-    ├── 02-proxmox-node-summary.jpg
+    ├── 02-pve2-node-summary.jpg
+    ├── 03-pve2-physical-disk-inventory.jpg
+    ├── 04-local-directory-storage-before-nfs.jpg
+    ├── 05-two-shared-nfs-storages.jpg
+    ├── 06-iso-visible-from-second-node.jpg
+    └── 07-original-storage-design-goal.jpg
+    ├── 01-two-node-cluster-membership.jpg
+    ├── 02-pve2-node-summary.jpg
     ├── 03-pve2-physical-disk-inventory.jpg
     ├── 04-local-directory-storage-before-nfs.jpg
     ├── 05-two-shared-nfs-storages.jpg
