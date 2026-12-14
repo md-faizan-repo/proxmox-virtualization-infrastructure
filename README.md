@@ -79,11 +79,9 @@ Shows both NFS shared storage pools and the retained node-local storage entries.
 
 Shows the current Proxmox node inventory and its configured guests.
 
-*This image predates the current two-node shared-NFS configuration and should not be read as the current storage topology.*
-
 ## Current screenshot evidence
 
-The expanded [Evidence Gallery](docs/evidence-gallery.md) records the ten additional captures prepared for this lab, including the latest Datacenter storage and `pve` inventory screenshots from 14 December 2026. **The ten new image files are not yet committed to the repository**; the gallery lists their intended filenames and evidence descriptions so it does not render broken image links.
+The [Evidence Gallery](docs/evidence-gallery.md) records the ten evidence items prepared for this lab. Two current screenshots (items 09 and 10) are committed in this repository. The other eight historical evidence image files are not currently committed.
 
 ## Environment inventory
 
@@ -169,7 +167,8 @@ proxmox-virtualization-infrastructure/
 │   └── updating-this-documentation.md
 └── screenshots/
     ├── 09-datacenter-storage-overview-2026-12-14.png
-    └── 10-pve-node-inventory-overview-2026-12-14.png```
+    └── 10-pve-node-inventory-overview-2026-12-14.png
+```
 
 ---
 
