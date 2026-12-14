@@ -4,7 +4,7 @@
 
 ## Screenshot upload status
 
-The repository currently contains one historical screenshot at `screenshots/proxmox-datacenter-overview.jpg`. The ten additional captures below have been prepared and reviewed, but **their image files are not yet committed**. The filenames below are the intended paths for the screenshot files when they are uploaded. This page intentionally uses a table rather than broken Markdown image links until the files are present.
+Two current screenshot files are present in the local screenshots folder and will be committed with this documentation update. The other eight historical evidence entries remain planned; their image files are not currently committed.
 
 | Intended file | Evidence covered | Capture date |
 |---|---|---|
@@ -16,16 +16,12 @@ The repository currently contains one historical screenshot at `screenshots/prox
 | `06-shared-storage-selector-on-pve2.jpg` | VM creation wizard on `pve2` showing shared storage choices | 11 Dec 2026 |
 | `07-iso-visible-from-second-node.jpg` | ISO selection list visible from `pve2` with `NFS-PVE-RAID5` selected | 11 Dec 2026 |
 | `08-original-storage-design-goal.jpg` | Original sketch requesting one shared five-disk pool; retained as requirement history | 11 Dec 2026 |
-| `09-datacenter-storage-overview-2026-12-14.jpg` | Latest Datacenter Storage table with both NFS entries and the retained local Directory entries | 14 Dec 2026 |
-| `10-pve-node-inventory-overview-2026-12-14.jpg` | Latest `pve` node inventory view showing guests and storage entries | 14 Dec 2026 |
+| `09-datacenter-storage-overview-2026-12-14.png` | Latest Datacenter Storage table with both NFS entries and the retained local Directory entries | 14 Dec 2026 |
+| `10-pve-node-inventory-overview-2026-12-14.png` | Latest `pve` node inventory view showing guests and storage entries | 14 Dec 2026 |
 
 ## How to interpret this evidence
 
 The actual implemented design keeps three HDDs in the RAID 5 pool on `pve` and two HDDs in the RAID 0 pool on `pve2`. Each filesystem is exported independently over NFS and registered as shared Proxmox storage on both nodes. The two pools remain separate filesystems; there is no single five-disk array or merged filesystem.
 
 The ISO selection screenshot is evidence that ISO content on `NFS-PVE-RAID5` was visible from the second node at capture time. It does not prove VM disk provisioning, VM migration, container rootdir operation, backup restoration, or failover.
-
-## Existing historical screenshot
-
-The repository retains `screenshots/proxmox-datacenter-overview.jpg`, captured before the current two-node shared-NFS configuration. See the historical image in the [main README](../README.md).
 

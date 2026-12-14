@@ -65,11 +65,19 @@ The node-local directory storage definitions were retained during this change. T
 
 A practical ISO availability check was also completed from the `pve2` VM creation wizard: the ISO selection list displayed ISO files while the selected storage was `NFS-PVE-RAID5`. This confirms the shared ISO content was visible from the second node at the time of the screenshot.
 
-## Historical screenshot
+## Current Proxmox GUI Screenshots
 
-The repository retains an earlier Proxmox Datacenter screenshot as historical evidence:
+### Datacenter Storage Overview
 
-![Historical Proxmox Datacenter overview](screenshots/proxmox-datacenter-overview.jpg)
+![Datacenter Storage Overview](screenshots/09-datacenter-storage-overview-2026-12-14.png)
+
+Shows both NFS shared storage pools and the retained node-local storage entries.
+
+### PVE Node Inventory
+
+![PVE Node Inventory](screenshots/10-pve-node-inventory-overview-2026-12-14.png)
+
+Shows the current Proxmox node inventory and its configured guests.
 
 *This image predates the current two-node shared-NFS configuration and should not be read as the current storage topology.*
 
@@ -160,8 +168,8 @@ proxmox-virtualization-infrastructure/
 │   ├── security-and-publication.md
 │   └── updating-this-documentation.md
 └── screenshots/
-    └── proxmox-datacenter-overview.jpg
-```
+    ├── 09-datacenter-storage-overview-2026-12-14.png
+    └── 10-pve-node-inventory-overview-2026-12-14.png```
 
 ---
 
